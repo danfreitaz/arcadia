@@ -10,7 +10,13 @@ Uma criação de Danilo Freitas Souza.
 
 ## Capítulos
 
-As páginas em `capitulos/` e o `assets/capitulos.css` são gerados: não edite à mão. Os textos ficam em `conteudo/capitulos/NN.md`. Para atualizar:
+As páginas em `capitulos/` e o `assets/capitulos.css` são gerados: não edite à mão. Os resumos ficam em `conteudo/capitulos/NN.md`, e os chats completos, em `conteudo/conversas/NN.json`. Para importar um chat (link compartilhado do claude.ai salvo como `.mhtml`):
+
+```bash
+pip install lxml && python3 ferramentas/importar_conversa.py 08 chat.mhtml
+```
+
+Para gerar as páginas:
 
 ```bash
 pip install markdown-it-py && python3 ferramentas/gerar_capitulos.py

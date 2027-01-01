@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Gera /capitulos a partir de conteudo/capitulos/NN.md.
+"""Gera /capitulos a partir de conteudo/capitulos/NN.md (resumos) e conteudo/conversas/NN.json (chats).
 
 Uso: pip install markdown-it-py && python3 ferramentas/gerar_capitulos.py
-Para um capítulo novo: crie o NN.md, acrescente a entrada em CAPS e rode de novo.
+Para um capítulo novo: crie o NN.md, importe o chat com importar_conversa.py, acrescente a entrada em CAPS e rode de novo.
 O visual vem do <style> do index.html, somado a ferramentas/capitulos.css.
 """
-import hashlib, html, re
+import hashlib, html, json, re, shutil
 from pathlib import Path
 from markdown_it import MarkdownIt
 
@@ -14,6 +14,9 @@ ROM = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "X
 
 # número: (chamada do índice, desenho do medalhão em viewBox 0 0 100 100)
 CAPS = {
+    "01": ("Luzes na floresta, um espião entre os mercadores e um corvo sem bandeira. O Rei descobre que o perigo vem de dentro dos muros.",
+           # corvo
+           '<path d="M14 40l17-5c3-10 12-15 22-12 8 2 12 9 13 17l20 32-19-5c-6 7-15 9-24 7-12-3-18-14-15-27z"/><path d="M14 40l15 5M45 42c2 13 10 21 24 24M52 41c3 9 8 14 15 17M42 75l-3 12m-5 0h10M53 74l1 13m-5 0h10"/><circle cx="41" cy="33" r="2" fill="currentColor"/>'),
     "02": ("O Rei corta o imposto pela metade, e três capelas do vale inventam outro no lugar. A verdade começa com duas galinhas.",
            # galinha
            '<path d="M26 47c2 20 14 29 28 29 15 0 24-11 24-27l3-15-15 12c-9 6-18 5-22-3-2-9-4-15-11-15-6 0-9 5-8 11z"/><path d="M25 38l-7 4 7 4M28 28c-2-5 2-7 4-4 1-5 6-4 6 0 4-2 6 2 3 5M27 47c-4 3-3 8 0 8M46 54c6 8 16 8 22 0M48 76v9m-5 0h10M59 75v10m-5 0h10"/><circle cx="33" cy="37" r="1.6" fill="currentColor"/>'),
@@ -101,15 +104,89 @@ topo = ('<header class="cap-top"><div class="rays"></div><p class="kick">Livro d
 (saida / "index.html").write_text(pagina("Capítulos · Arcadia", "A história do Reino de Arcadia, capítulo a capítulo.",
     f'<section class="folio"><ol class="tomo">\n{itens}</ol></section>', "indice", topo), encoding="utf-8")
 
-ns = list(CAPS)
+# Conversas completas, divididas em folhas para não pesar no celular
+FOLHA = 90_000  # caracteres de texto por folha
+
+
+def texto(t):
+    return t["rei"] if "rei" in t else html.unescape(re.sub(r"<[^>]+>", "", t["cena"]))
+
+
+def folhas(partes):
+    """Divide cada parte em folhas de tamanho parecido, sempre começando numa fala do Rei."""
+    saida = []
+    for p, turnos in enumerate(partes, 1):
+        total = sum(len(texto(t)) for t in turnos)
+        alvo = total / max(1, round(total / FOLHA))
+        atual, conta = [], 0
+        for t in turnos:
+            if atual and "rei" in t and conta >= alvo:
+                saida.append((p, atual)); atual, conta = [], 0
+            atual.append(t); conta += len(texto(t))
+        saida.append((p, atual))
+    return saida
+
+
+def abertura(turnos):
+    """Primeira frase narrada, para identificar a folha no índice."""
+    for t in turnos:
+        m = re.search(r"<blockquote>\s*<p>(.*?)</p>", t.get("cena", ""), re.S)
+        if m:
+            frase = re.sub(r"<[^>]+>|\s+", lambda x: " " if x[0].isspace() else "", m[1]).strip()
+            frase = re.split(r"(?<=[.!?…])\s", frase)[0]
+            return frase if len(frase) <= 110 else frase[:105].rsplit(" ", 1)[0].rstrip(",;:—– ") + "…"
+    return ""
+
+
+def turno(t):
+    if "rei" in t:
+        ps = "".join(f"<p>{html.escape(p, False)}</p>" for p in t["rei"].split("\n\n"))
+        return f'<div class="rei"><b>👑 Rei Dan</b>{ps}</div>'
+    # "🎭 <strong>Banx</strong><br>" vira o nome de quem fala
+    h = re.sub(r"<p>([^<\w]{0,14})<strong>([^<]{1,70})</strong>\s*(?:<br>|(?=</p>))\s*", r'<p class="fala"><b>\1\2</b>', t["cena"])
+    h = h.replace("<table>", '<div class="tw"><table>').replace("</table>", "</table></div>")
+    return f'<div class="cena">{h}</div>'
+
+
+def setas(antes, depois):
+    """Navegação do pé da página: cada lado é (url, rótulo, título) ou None."""
+    v = ""
+    if antes:
+        v += f'<a href="{antes[0]}"><span>{antes[1]}</span>{antes[2]}</a>'
+    if depois:
+        v += f'<a class="prox" href="{depois[0]}"><span>{depois[1]}</span>{depois[2]}</a>'
+    return f'<nav class="vira" aria-label="Continuar a leitura">{v}</nav>'
+
+
+ns, geradas = list(CAPS), 0
 for i, n in enumerate(ns):
-    vira = ""
-    if i:
-        vira += f'<a href="/capitulos/{ns[i-1]}"><span>Capítulo anterior</span>{titulos[ns[i-1]]}</a>'
-    if i + 1 < len(ns):
-        vira += f'<a class="prox" href="/capitulos/{ns[i+1]}"><span>Próximo capítulo</span>{titulos[ns[i+1]]}</a>'
+    fonte = RAIZ / f"conteudo/conversas/{n}.json"
+    fs = folhas(json.loads(fonte.read_text(encoding="utf-8"))) if fonte.exists() else []
+    pasta = saida / n
+    shutil.rmtree(pasta, ignore_errors=True)
+    ant = (f"/capitulos/{ns[i-1]}", "Capítulo anterior", titulos[ns[i-1]]) if i else None
+    prox = (f"/capitulos/{ns[i+1]}", "Próximo capítulo", titulos[ns[i+1]]) if i + 1 < len(ns) else None
+    lista, parte = "", 0
+    for k, (p, turnos) in enumerate(fs, 1):
+        varias = fs[-1][0] > 1
+        if varias and p != parte:
+            lista += f'<li class="pt">Parte {p}</li>'
+        parte = p
+        lista += f'<li><a href="/capitulos/{n}/folha-{k}"><b>Folha {k}</b>{abertura(turnos)}</a></li>'
+        rotulo = f"Capítulo {ROM[int(n)]}" + (f", parte {p}" if varias else "")
+        corpo = (f'<article class="folio"><header class="cap-hd fl"><span class="cap-n">{rotulo}</span><h1>{titulos[n]}</h1>'
+                 f'<p>Folha {k} de {len(fs)} · <a href="/capitulos/{n}">Resumo e todas as folhas</a></p></header>\n<div class="txt">\n'
+                 + "\n".join(map(turno, turnos)) + "\n</div>\n"
+                 + setas((f"/capitulos/{n}/folha-{k-1}", "Voltar", f"Folha {k-1}") if k > 1 else (f"/capitulos/{n}", "Voltar", "Resumo do capítulo"),
+                         (f"/capitulos/{n}/folha-{k+1}", "Continuar", f"Folha {k+1}") if k < len(fs) else prox) + "</article>")
+        pasta.mkdir(exist_ok=True)
+        (pasta / f"folha-{k}.html").write_text(
+            pagina(f"{titulos[n]}, folha {k} · Arcadia", f"A história completa do capítulo {titulos[n]}, folha {k} de {len(fs)}.", corpo, n), encoding="utf-8")
+        geradas += 1
+    completa = (f'<section class="folhas"><h2>A história completa</h2><p>Todas as falas do Rei e da corte, do começo ao fim.</p>'
+                f'<ol>{lista}</ol></section>\n') if fs else ""
     corpo = (f'<article class="folio"><header class="cap-hd">{medalhao(n)}<span class="cap-n">Capítulo {ROM[int(n)]}</span>'
-             f'<h1>{titulos[n]}</h1>{aberturas[n]}</header>\n<div class="txt">\n{textos[n]}</div>\n'
-             f'<nav class="vira" aria-label="Outros capítulos">{vira}</nav></article>')
+             f'<h1>{titulos[n]}</h1>{aberturas[n]}</header>\n<div class="txt">\n{completa}{textos[n]}</div>\n'
+             f'{setas(ant, prox)}</article>')
     (saida / f"{n}.html").write_text(pagina(f"{titulos[n]} · Arcadia", CAPS[n][0], corpo, n), encoding="utf-8")
-print(len(ns), "capítulos gerados")
+print(len(ns), "capítulos e", geradas, "folhas")
