@@ -1,0 +1,46 @@
+
+/* CAPÍTULOS */
+.nv .mk{display:block;padding:0;margin-bottom:0}
+.cap-top{position:relative;overflow:hidden;text-align:center;padding:64px 16px 58px;color:#efe3c6;background:radial-gradient(circle at 50% 30%,#1b3d73 0,#0b1834 52%,#03060d 100%)}
+.cap-top .rays{top:30%}
+.cap-top>*:not(.rays){position:relative}
+.cap-top .kick{margin:0}
+.cap-top h1{margin:.1em 0 0;font:900 clamp(2.3rem,9vw,5rem)/1.1 var(--hd);letter-spacing:.05em;background:linear-gradient(176deg,#fff6d2 8%,#ecc96e 45%,#b98a2a 75%,#f3d78c);-webkit-background-clip:text;background-clip:text;color:transparent}
+.cap-top p:last-child{max-width:560px;margin:.8em auto 0;font:italic 1.15rem/1.5 var(--i);color:#c7cfdd}
+.tomo{list-style:none;margin:0;padding:0}
+.tomo li+li{border-top:1px solid rgba(125,90,23,.4)}
+.tomo a{display:grid;grid-template-columns:132px 1fr;gap:30px;align-items:center;padding:28px 8px;color:inherit;text-decoration:none;transition:background .25s}
+.tomo a:hover{background:rgba(184,137,47,.14)}
+.med{display:block;width:100%;aspect-ratio:1;border-radius:50%;color:var(--gold2);background:radial-gradient(circle at 36% 26%,#24498a,#0c1a34 58%,#050b18);border:2px solid var(--gold);box-shadow:0 0 0 3px var(--parch),0 0 0 4px var(--gold3),0 8px 16px rgba(60,35,5,.4);transition:transform .35s}
+.tomo a:hover .med{transform:scale(1.05)}
+.tomo small,.cap-n{display:block;font:400 1rem var(--sc);letter-spacing:.14em;color:var(--gold3)}
+.tomo h2{margin:.1em 0 .25em;font:700 clamp(1.25rem,3.4vw,1.7rem)/1.25 var(--h);color:var(--blood)}
+.tomo p{margin:0;max-width:60ch}
+.cap-hd{text-align:center;margin-bottom:38px}
+.cap-hd .med{width:150px;margin:0 auto 20px}
+.cap-hd h1{margin:.1em 0 0;font:900 clamp(1.7rem,5.4vw,2.9rem)/1.18 var(--h);color:var(--ink);text-wrap:balance}
+.cap-hd blockquote{max-width:620px;margin:18px auto 0;font:italic 1.12rem/1.5 var(--i);color:var(--mut)}
+.cap-hd blockquote p{margin:0}
+.txt{max-width:760px;margin:0 auto}
+.txt h2{display:flex;align-items:center;gap:14px;margin:2.3em 0 .8em;font:700 1.3rem/1.3 var(--h);color:var(--blood)}
+.txt h2:first-child{margin-top:0}
+.txt h3{margin:1.7em 0 .5em;font:700 1.05rem var(--h);color:var(--gold3)}
+.txt hr{display:none}
+.txt ul,.txt ol{margin:.5em 0 1em;padding-left:1.35em}
+.txt li{margin:.45em 0}
+.txt li::marker{color:var(--gold3)}
+.txt ul>li::marker{content:"❧  ";color:var(--blood)}
+.tw{overflow-x:auto;margin:1em 0 1.4em;border:1px solid rgba(125,90,23,.55);background:rgba(255,250,235,.45)}
+.txt table{width:100%;border-collapse:collapse;font-size:1rem;line-height:1.42}
+.txt th{padding:.65em .9em;text-align:left;font:700 .82rem var(--h);color:var(--gold2);background:var(--navy)}
+.txt td{padding:.6em .9em;vertical-align:top;border-top:1px solid rgba(125,90,23,.3)}
+.vira{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:760px;margin:52px auto 0;padding-top:26px;border-top:3px double var(--gold3)}
+.vira a{padding:14px 16px;color:var(--ink);text-decoration:none;font:700 1rem/1.35 var(--h);background:rgba(255,250,235,.45);border:1px solid var(--gold3)}
+.vira a:hover{background:rgba(184,137,47,.25)}
+.vira a span{display:block;font:400 .95rem var(--sc);color:var(--mut)}
+.vira .prox{grid-column:2;text-align:right}
+@media(max-width:620px){
+.tomo a{grid-template-columns:76px 1fr;gap:18px;padding:22px 0;align-items:start}
+.vira{grid-template-columns:1fr}.vira .prox{grid-column:1}
+.txt td,.txt th{padding:.55em .65em}
+}

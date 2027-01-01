@@ -294,7 +294,7 @@ footer small{font:italic .95rem var(--i);color:#9aa6bb}
 </div>
 <a class="scr" href="#preambulo">Adentrar ▾</a>
 </header>
-<nav class="nv" aria-label="Seções"><span class="mk" aria-hidden="true"></span><a href="#preambulo">Preâmbulo</a><a href="#brasao">Brasão</a><a href="#personas">Personas</a><a href="#corte">A Corte</a><a href="#como">Como funciona</a><a href="#leis">Leis</a><a href="#cofre">Cofre</a><a href="#kit">Copie a sua</a></nav>
+<nav class="nv" aria-label="Seções"><span class="mk" aria-hidden="true"></span><a href="/capitulos">Capítulos</a><a href="#preambulo">Preâmbulo</a><a href="#brasao">Brasão</a><a href="#personas">Personas</a><a href="#corte">A Corte</a><a href="#como">Como funciona</a><a href="#leis">Leis</a><a href="#cofre">Cofre</a><a href="#kit">Copie a sua</a></nav>
 <main>
 <div class="edict rv"><div class="seal">⚜️</div><div><b>Édito Real · Cópia liberada</b>Todo o conteúdo deste site é livre para copiar: o Livro, o Estilo de Texto, o Protocolo de Realidade, o Registro Financeiro e o prompt de cada persona. Leve tudo para a sua IA e tenha a sua própria Arcadia. <a href="#kit">Ir ao kit ↓</a></div></div>
 
@@ -457,7 +457,7 @@ document.querySelectorAll(".doc pre[data-k]").forEach(p=>p.textContent=kt(p.data
 /* efeitos */
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.06});
 document.querySelectorAll(".rv").forEach(x=>io.observe(x));
-const links=[...document.querySelectorAll(".nv a")],secs=links.map(a=>$(a.getAttribute("href")));
+const links=[...document.querySelectorAll('.nv a[href^="#"]')],secs=links.map(a=>$(a.getAttribute("href")));
 addEventListener("scroll",()=>{const h=document.documentElement;$("#prg").style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+"%";let k=-1;secs.forEach((s,i)=>{if(s&&s.getBoundingClientRect().top<120)k=i});links.forEach((a,i)=>a.classList.toggle("on",i==k))},{passive:true});
 </script>
 </body>
